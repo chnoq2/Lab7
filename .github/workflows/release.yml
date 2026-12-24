@@ -35,21 +35,47 @@ jobs:
           path: packages/*.zip
           if-no-files-found: error
 
+  linux:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-program-options-dev libboost-nowide-dev libboost-regex-dev libicu-dev
+      - name: Build and check
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          ./build/bayan --help
+      - name: Package
+        run: >-
+          cpack --config build/CPackConfig.cmake -G DEB -B packages -R "$PACKAGE_VERSION"
+          -D CPACK_DEBIAN_PACKAGE_MAINTAINER="${{ github.repository_owner }}"
+          -D CPACK_DEBIAN_PACKAGE_SHLIBDEPS=ON
+          -D CPACK_DEBIAN_FILE_NAME=DEB-DEFAULT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab7-deb
+          path: packages/*.deb
+          if-no-files-found: error
+
   release:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: lab7-zip
+          pattern: lab7-*
           path: packages
+          merge-multiple: true
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: >-
-          gh release create "v$PACKAGE_VERSION" packages/*.zip
+          gh release create "v$PACKAGE_VERSION" packages/*.zip packages/*.deb
           --target "$GITHUB_SHA" --title "v$PACKAGE_VERSION"

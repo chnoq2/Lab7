@@ -125,11 +125,13 @@ int main(int argc, char* argv[]) {
         if (depth < 0 || minSize < 0) {
             throw std::invalid_argument("Depth and minimum file size must be non-negative");
         }
+
         if (blockSize <= 0 ||
             static_cast<std::uintmax_t>(blockSize) > std::numeric_limits<std::size_t>::max() ||
             blockSize > std::numeric_limits<std::streamsize>::max()) {
             throw std::invalid_argument("Invalid block size");
         }
+
         if (hashName != "crc32" && hashName != "md5") {
             throw std::invalid_argument("Hash algorithm must be crc32 or md5");
         }

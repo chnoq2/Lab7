@@ -48,8 +48,7 @@ struct File {
     }
 };
 
-bool sameContent(File& first, File& second, std::uintmax_t size, std::vector<char>& buffer,
-                 HashAlgorithm algorithm) {
+bool sameContent(File& first, File& second, std::uintmax_t size, std::vector<char>& buffer, HashAlgorithm algorithm) {
     std::ifstream firstInput;
     std::ifstream secondInput;
     std::uintmax_t offset = 0;
@@ -67,8 +66,7 @@ bool sameContent(File& first, File& second, std::uintmax_t size, std::vector<cha
 
 }
 
-std::vector<FileGroup> findDuplicates(const FilesBySize& filesBySize, std::size_t blockSize,
-                                      HashAlgorithm algorithm) {
+std::vector<FileGroup> findDuplicates(const FilesBySize& filesBySize, std::size_t blockSize, HashAlgorithm algorithm) {
     std::vector<FileGroup> groups;
     std::vector<char> buffer;
 
@@ -90,6 +88,7 @@ std::vector<FileGroup> findDuplicates(const FilesBySize& filesBySize, std::size_
             if (grouped[first]) {
                 continue;
             }
+
             FileGroup group{files[first].path};
             for (std::size_t second = first + 1; second < files.size(); ++second) {
                 if (!grouped[second] && sameContent(files[first], files[second], size, buffer, algorithm)) {
@@ -97,6 +96,7 @@ std::vector<FileGroup> findDuplicates(const FilesBySize& filesBySize, std::size_
                     grouped[second] = true;
                 }
             }
+            
             if (group.size() > 1) {
                 groups.push_back(std::move(group));
             }

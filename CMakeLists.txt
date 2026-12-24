@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(bayan VERSION 1.0.0 LANGUAGES CXX)
 
-find_package(Boost 1.87 CONFIG REQUIRED COMPONENTS program_options nowide regex hash2)
+find_package(Boost 1.87 CONFIG REQUIRED COMPONENTS program_options nowide regex)
 find_package(ICU REQUIRED COMPONENTS i18n uc)
 
 add_executable(bayan src/main.cpp src/duplicates.cpp)
 set_target_properties(bayan PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
-target_link_libraries(bayan PRIVATE Boost::program_options Boost::nowide Boost::regex Boost::hash2 ICU::i18n ICU::uc)
+target_link_libraries(bayan PRIVATE Boost::program_options Boost::nowide Boost::regex Boost::headers ICU::i18n ICU::uc)
 
 if(WIN32)
     get_filename_component(compiler_directory "${CMAKE_CXX_COMPILER}" DIRECTORY)
